@@ -29,6 +29,9 @@ class ResultScreen extends StatelessWidget {
     final Color accent = isSuccess ? const Color(0xFF00E5FF) : const Color(0xFFFF4B6E);
     final Color successGreen = const Color(0xFF00E676);
     final Color iconColor = isSuccess ? successGreen : const Color(0xFFFF4B6E);
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final textColor = theme.colorScheme.onSurface;
 
     return Scaffold(
       body: Stack(
@@ -102,9 +105,9 @@ class ResultScreen extends StatelessWidget {
 
                   Text(
                     subtitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 18,
-                      color: Colors.white,
+                      color: textColor,
                       fontWeight: FontWeight.w600,
                     ),
                     textAlign: TextAlign.center,
@@ -117,7 +120,7 @@ class ResultScreen extends StatelessWidget {
                     width: double.infinity,
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF13131F),
+                      color: theme.cardColor,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(color: accent.withOpacity(0.25)),
                     ),
@@ -154,7 +157,7 @@ class ResultScreen extends StatelessWidget {
                   Text(
                     message,
                     style: TextStyle(
-                      color: Colors.white.withOpacity(0.5),
+                      color: textColor.withOpacity(isDark ? 0.5 : 0.62),
                       fontSize: 13,
                       height: 1.5,
                     ),
@@ -174,8 +177,8 @@ class ResultScreen extends StatelessWidget {
                         (_) => false,
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF13131F),
-                        foregroundColor: Colors.white,
+                        backgroundColor: theme.cardColor,
+                        foregroundColor: textColor,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
                           side: BorderSide(color: accent.withOpacity(0.4)),
@@ -212,12 +215,14 @@ class _InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textColor = Theme.of(context).colorScheme.onSurface;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(
           label,
-          style: TextStyle(color: Colors.white.withOpacity(0.45), fontSize: 13),
+          style: TextStyle(color: textColor.withOpacity(isDark ? 0.45 : 0.58), fontSize: 13),
         ),
         Text(
           value,
@@ -241,12 +246,14 @@ class _ConfidenceGauge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final percent = confidence.clamp(0.0, 1.0);
+    final textColor = Theme.of(context).colorScheme.onSurface;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       children: [
         Text(
           'Match Confidence',
           style: TextStyle(
-            color: Colors.white.withOpacity(0.45),
+            color: textColor.withOpacity(isDark ? 0.45 : 0.58),
             fontSize: 12,
             letterSpacing: 1,
           ),

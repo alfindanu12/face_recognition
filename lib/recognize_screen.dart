@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'api_service.dart';
+import 'camera_capture_screen.dart';
 import 'demo_image.dart';
 import 'face_frame_widget.dart';
 import 'result_screen.dart';
@@ -28,26 +29,52 @@ class _RecognizeScreenState extends State<RecognizeScreen> {
   String? _errorMsg;
 
   Future<void> _pickImage(ImageSource source) async {
-    if (kIsWeb && source == ImageSource.camera) {
+    try {
+      final picked = await _picker.pickImage(
+        source: source,
+        imageQuality: 85,
+        maxWidth: 1024,
+        requestFullMetadata: false,
+      );
+
+      if (picked == null) return;
+
+      final bytes = await picked.readAsBytes();
+      if (!mounted) return;
+      setState(() {
+        _selectedImageBytes = bytes;
+        _selectedImageName = picked.name.isNotEmpty ? picked.name : 'face.jpg';
+        _errorMsg = null;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _errorMsg = 'Unable to open gallery: $e';
+      });
+    }
+  }
+
+  Future<void> _captureImage() async {
+    if (kIsWeb) {
       setState(() {
         _errorMsg = 'Camera capture is not available in web. Use Demo or Gallery.';
       });
       return;
     }
 
-    final picked = await _picker.pickImage(
-      source: source,
-      imageQuality: 85,
-      maxWidth: 1024,
+    final result = await Navigator.push<CameraCaptureResult>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const CameraCaptureScreen(accentColor: Color(0xFF7C4DFF)),
+      ),
     );
-    if (picked != null) {
-      final bytes = await picked.readAsBytes();
-      setState(() {
-        _selectedImageBytes = bytes;
-        _selectedImageName = picked.name.isNotEmpty ? picked.name : 'face.jpg';
-        _errorMsg = null;
-      });
-    }
+
+    if (result == null || !mounted) return;
+    setState(() {
+      _selectedImageBytes = result.bytes;
+      _selectedImageName = result.filename;
+      _errorMsg = null;
+    });
   }
 
   Future<void> _loadDemoFace() async {
@@ -113,6 +140,9 @@ class _RecognizeScreenState extends State<RecognizeScreen> {
   @override
   Widget build(BuildContext context) {
     const accent = Color(0xFF7C4DFF);
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final textColor = theme.colorScheme.onSurface;
 
     return Scaffold(
       appBar: AppBar(
@@ -150,7 +180,7 @@ class _RecognizeScreenState extends State<RecognizeScreen> {
                     child: Text(
                       'Look directly at the camera. Good lighting improves accuracy.',
                       style: TextStyle(
-                        color: Colors.white.withOpacity(0.7),
+                        color: textColor.withOpacity(isDark ? 0.7 : 0.68),
                         fontSize: 13,
                       ),
                     ),
@@ -164,7 +194,7 @@ class _RecognizeScreenState extends State<RecognizeScreen> {
             FaceFrameWidget(
               imageBytes: _selectedImageBytes,
               accentColor: accent,
-              onPickFromCamera: () => _pickImage(ImageSource.camera),
+              onPickFromCamera: _captureImage,
               onPickFromGallery: () => _pickImage(ImageSource.gallery),
               onPickDemo: _loadDemoFace,
             ).animate(delay: 100.ms).fadeIn().scale(begin: const Offset(0.9, 0.9)),
@@ -245,7 +275,7 @@ class _RecognizeScreenState extends State<RecognizeScreen> {
                   Text(
                     'Analyzing facial features...',
                     style: TextStyle(
-                      color: Colors.white.withOpacity(0.5),
+                      color: textColor.withOpacity(isDark ? 0.5 : 0.58),
                       fontSize: 13,
                     ),
                   ),

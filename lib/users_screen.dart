@@ -26,14 +26,16 @@ class _UsersScreenState extends State<UsersScreen> {
   }
 
   Future<void> _deleteUser(BuildContext context, UserModel user) async {
+    final theme = Theme.of(context);
+    final textColor = theme.colorScheme.onSurface;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        backgroundColor: const Color(0xFF13131F),
-        title: const Text('Delete User', style: TextStyle(color: Colors.white)),
+        backgroundColor: theme.cardColor,
+        title: Text('Delete User', style: TextStyle(color: textColor)),
         content: Text(
           'Remove ${user.name} and all their face data?',
-          style: TextStyle(color: Colors.white.withOpacity(0.7)),
+          style: TextStyle(color: textColor.withOpacity(0.7)),
         ),
         actions: [
           TextButton(
@@ -56,7 +58,7 @@ class _UsersScreenState extends State<UsersScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('${user.name} deleted'),
-            backgroundColor: const Color(0xFF13131F),
+            backgroundColor: Theme.of(context).cardColor,
           ),
         );
         _load();
@@ -76,6 +78,9 @@ class _UsersScreenState extends State<UsersScreen> {
   @override
   Widget build(BuildContext context) {
     const accent = Color(0xFF00BFA5);
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final textColor = theme.colorScheme.onSurface;
 
     return Scaffold(
       appBar: AppBar(
@@ -113,7 +118,7 @@ class _UsersScreenState extends State<UsersScreen> {
                   const SizedBox(height: 12),
                   Text(
                     snap.error.toString().replaceFirst('Exception: ', ''),
-                    style: TextStyle(color: Colors.white.withOpacity(0.6)),
+                    style: TextStyle(color: textColor.withOpacity(isDark ? 0.6 : 0.7)),
                     textAlign: TextAlign.center,
                   ),
                 ],
@@ -131,7 +136,7 @@ class _UsersScreenState extends State<UsersScreen> {
                   const SizedBox(height: 12),
                   Text(
                     'No users registered yet',
-                    style: TextStyle(color: Colors.white.withOpacity(0.4), fontSize: 16),
+                    style: TextStyle(color: textColor.withOpacity(isDark ? 0.4 : 0.55), fontSize: 16),
                   ),
                 ],
               ),
@@ -147,7 +152,7 @@ class _UsersScreenState extends State<UsersScreen> {
                 margin: const EdgeInsets.only(bottom: 12),
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF13131F),
+                  color: theme.cardColor,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: accent.withOpacity(0.2)),
                 ),
@@ -180,8 +185,8 @@ class _UsersScreenState extends State<UsersScreen> {
                         children: [
                           Text(
                             user.name,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: textColor,
                               fontWeight: FontWeight.w600,
                               fontSize: 15,
                             ),
@@ -190,7 +195,7 @@ class _UsersScreenState extends State<UsersScreen> {
                           Text(
                             user.email,
                             style: TextStyle(
-                              color: Colors.white.withOpacity(0.4),
+                              color: textColor.withOpacity(isDark ? 0.4 : 0.56),
                               fontSize: 12,
                             ),
                           ),

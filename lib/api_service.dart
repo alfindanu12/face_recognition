@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
@@ -75,7 +73,9 @@ class ApiService {
   Future<List<UserModel>> getUsers() async {
     final res = await _dio.get('/users');
     final List data = res.data['users'] as List;
-    return data.map((e) => UserModel.fromJson(e as Map<String, dynamic>)).toList();
+    return data
+        .map((e) => UserModel.fromJson(e as Map<String, dynamic>))
+        .toList();
   }
 
   Future<RegisterResponse> registerFace({
@@ -148,7 +148,8 @@ class ApiService {
     if (e.type == DioExceptionType.connectionTimeout ||
         e.type == DioExceptionType.sendTimeout ||
         e.type == DioExceptionType.receiveTimeout) {
-      return Exception('Connection timed out while contacting $_baseUrl. $setupHint');
+      return Exception(
+          'Connection timed out while contacting $_baseUrl. $setupHint');
     }
 
     if (e.type == DioExceptionType.connectionError) {

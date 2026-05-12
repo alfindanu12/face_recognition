@@ -20,6 +20,8 @@ class FaceFrameWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     return Column(
       children: [
         GestureDetector(
@@ -29,11 +31,11 @@ class FaceFrameWidget extends StatelessWidget {
             height: 220,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: const Color(0xFF13131F),
+              color: theme.cardColor,
               border: Border.all(color: accentColor.withOpacity(0.5), width: 2.5),
               boxShadow: [
                 BoxShadow(
-                  color: accentColor.withOpacity(0.15),
+                  color: accentColor.withOpacity(isDark ? 0.15 : 0.18),
                   blurRadius: 30,
                   spreadRadius: 4,
                 ),
@@ -94,6 +96,7 @@ class _EmptyFaceHint extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textColor = Theme.of(context).colorScheme.onSurface;
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -102,7 +105,7 @@ class _EmptyFaceHint extends StatelessWidget {
         Text(
           'Tap to capture',
           style: TextStyle(
-            color: accentColor.withOpacity(0.4),
+            color: textColor.withOpacity(0.5),
             fontSize: 12,
           ),
         ),
@@ -163,14 +166,15 @@ class _CaptureButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
         decoration: BoxDecoration(
-          color: const Color(0xFF13131F),
+          color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: color.withOpacity(0.4)),
+          border: Border.all(color: color.withOpacity(isDark ? 0.4 : 0.26)),
         ),
         child: Row(
           children: [

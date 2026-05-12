@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'api_service.dart';
+import 'camera_capture_screen.dart';
 import 'demo_image.dart';
 import 'face_frame_widget.dart';
 import 'result_screen.dart';
@@ -38,26 +39,52 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   Future<void> _pickImage(ImageSource source) async {
-    if (kIsWeb && source == ImageSource.camera) {
+    try {
+      final picked = await _picker.pickImage(
+        source: source,
+        imageQuality: 85,
+        maxWidth: 1024,
+        requestFullMetadata: false,
+      );
+
+      if (picked == null) return;
+
+      final bytes = await picked.readAsBytes();
+      if (!mounted) return;
+      setState(() {
+        _selectedImageBytes = bytes;
+        _selectedImageName = picked.name.isNotEmpty ? picked.name : 'face.jpg';
+        _errorMsg = null;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _errorMsg = 'Unable to open gallery: $e';
+      });
+    }
+  }
+
+  Future<void> _captureImage() async {
+    if (kIsWeb) {
       setState(() {
         _errorMsg = 'Camera capture is not available in web. Use Demo or Gallery.';
       });
       return;
     }
 
-    final picked = await _picker.pickImage(
-      source: source,
-      imageQuality: 85,
-      maxWidth: 1024,
+    final result = await Navigator.push<CameraCaptureResult>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const CameraCaptureScreen(accentColor: Color(0xFF00E5FF)),
+      ),
     );
-    if (picked != null) {
-      final bytes = await picked.readAsBytes();
-      setState(() {
-        _selectedImageBytes = bytes;
-        _selectedImageName = picked.name.isNotEmpty ? picked.name : 'face.jpg';
-        _errorMsg = null;
-      });
-    }
+
+    if (result == null || !mounted) return;
+    setState(() {
+      _selectedImageBytes = result.bytes;
+      _selectedImageName = result.filename;
+      _errorMsg = null;
+    });
   }
 
   Future<void> _loadDemoFace() async {
@@ -150,7 +177,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               FaceFrameWidget(
                 imageBytes: _selectedImageBytes,
                 accentColor: accent,
-                onPickFromCamera: () => _pickImage(ImageSource.camera),
+                onPickFromCamera: _captureImage,
                 onPickFromGallery: () => _pickImage(ImageSource.gallery),
                 onPickDemo: _loadDemoFace,
               ).animate().fadeIn(duration: 400.ms).scale(begin: const Offset(0.9, 0.9)),
@@ -255,26 +282,31 @@ class _RegisterScreenState extends State<RegisterScreen> {
     String? Function(String?)? validator,
     TextInputType? keyboardType,
   }) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final textColor = theme.colorScheme.onSurface;
+    final borderColor = textColor.withOpacity(isDark ? 0.1 : 0.18);
+
     return TextFormField(
       controller: controller,
       validator: validator,
       keyboardType: keyboardType,
-      style: const TextStyle(color: Colors.white),
+      style: TextStyle(color: textColor),
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
         prefixIcon: Icon(icon, color: const Color(0xFF00E5FF), size: 20),
-        labelStyle: TextStyle(color: Colors.white.withOpacity(0.6)),
-        hintStyle: TextStyle(color: Colors.white.withOpacity(0.2)),
+        labelStyle: TextStyle(color: textColor.withOpacity(isDark ? 0.6 : 0.62)),
+        hintStyle: TextStyle(color: textColor.withOpacity(isDark ? 0.2 : 0.34)),
         filled: true,
-        fillColor: const Color(0xFF13131F),
+        fillColor: theme.cardColor,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.white.withOpacity(0.1)),
+          borderSide: BorderSide(color: borderColor),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.white.withOpacity(0.1)),
+          borderSide: BorderSide(color: borderColor),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
